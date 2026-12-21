@@ -1,4 +1,4 @@
-# Blog Market 📝
+# Blog Market
 
 A full-stack blogging platform where users can register, write posts with images and categories, search posts, and comment.
 
@@ -35,7 +35,7 @@ A full-stack blogging platform where users can register, write posts with images
 ## How to Run Locally
 1. Clone the repo
    ```
-   git clone https://github.com/YOUR_USERNAME/blog-platform.git
+   git clone https://github.com/gsgolda-bot/blog-platform.git
    cd blog-platform
    ```
 2. Install packages
