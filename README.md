@@ -50,9 +50,8 @@ A full-stack blogging platform where users can register, write posts with images
 5. Open http://localhost:5000
 
 ## Screenshots
-![Home](screenshots/home.png)
-![Post](screenshots/post.png)
-![Profile](screenshots/profile.png)
+![Home](images/home.png)
+![Post](images/post.png)
 
 ## Author
 Golda Stephe G S
