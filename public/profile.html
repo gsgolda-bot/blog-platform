@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="main">
+    <div class="profile-grid">
+      <div>
+        <h3 style="margin-bottom:16px">Your posts</h3>
+        <div id="myposts">Loading...</div>
+      </div>
+      <div>
+        <h3>Profile</h3>
+        <input id="pname" placeholder="Username" />
+        <input id="pemail" type="email" placeholder="Email" />
+        <input id="ppass" type="password" placeholder="New password (optional)" />
+        <p id="msg" class="error"></p>
+        <button class="btn" onclick="updateProfile()">Update</button>
+        <button class="btn" onclick="deleteAccount()">Delete</button>
+      </div>
+    </div>
+  </div>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    if (!getToken()) location.href = 'login.html';
+    const me = getUser();
+
+    (async () => {
+      try {
+        const u = await api('/users/me');
+        document.getElementById('pname').value = u.name;
+        document.getElementById('pemail').value = u.email;
+        const posts = await api('/posts');
+        const mine = posts.filter(p => p.author && p.author._id === me.id);
+        document.getElementById('myposts').innerHTML = mine.length
+          ? mine.map(p => `<div class="mypost"><a href="post.html?id=${p._id}">${esc(p.title)}</a>
+              <div class="meta"><span>${fmtDate(p.createdAt)}</span></div></div>`).join('')
+          : '<p class="small">You have no posts yet.</p>';
+      } catch (e) { logout(); }
+    })();
+
+    async function updateProfile() {
+      const msg = document.getElementById('msg');
+      try {
+        const d = await api('/users/me', 'PUT', {
+          name: document.getElementById('pname').value,
+          email: document.getElementById('pemail').value,
+          password: document.getElementById('ppass').value,
+        });
+        localStorage.setItem('user', JSON.stringify(d.user));
+        document.getElementById('ppass').value = '';
+        msg.className = 'success';
+        msg.textContent = 'Profile updated ✅';
+        renderNav();
+      } catch (e) {
+        msg.className = 'error';
+        msg.textContent = e.message;
+      }
+    }
+
+    async function deleteAccount() {
+      if (!confirm('Delete your account, posts and comments? This cannot be undone.')) return;
+      try { await api('/users/me', 'DELETE'); logout(); }
+      catch (e) { alert(e.message); }
+    }
+  </script>
+</body>
+</html>

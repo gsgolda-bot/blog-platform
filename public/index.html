@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog Market</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="main">
+    <div id="posts">Loading...</div>
+  </div>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    const search = new URLSearchParams(location.search).get('search') || '';
+    document.getElementById('q').value = search;
+
+    (async () => {
+      try {
+        const posts = await api('/posts?search=' + encodeURIComponent(search));
+        document.getElementById('posts').innerHTML = posts.length
+          ? posts.map(p => `
+            <div class="post-row">
+              ${p.image ? `<img src="${esc(p.image)}" alt="">` : '<div class="noimg">📝</div>'}
+              <div class="info">
+                <h2><a href="post.html?id=${p._id}">${esc(p.title)}</a></h2>
+                <div class="meta"><span>@${esc(p.author?.name || 'unknown')}</span><span>${fmtDate(p.createdAt)}</span></div>
+                <p class="snippet">${esc(p.content.slice(0, 200))} <a href="post.html?id=${p._id}">...Read more</a></p>
+              </div>
+            </div>`).join('')
+          : '<p>No posts found.</p>';
+      } catch (e) {
+        document.getElementById('posts').innerHTML = '<p class="error">' + e.message + '</p>';
+      }
+    })();
+  </script>
+</body>
+</html>

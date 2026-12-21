@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="main">
+    <div class="form-box">
+      <h3>Log in to your account</h3>
+      <input id="email" type="email" placeholder="Enter your email" />
+      <input id="password" type="password" placeholder="Enter your password" />
+      <p id="err" class="error"></p>
+      <button class="btn btn-full" onclick="login()">Log in</button>
+      <p class="small">New here? <a href="register.html">Register</a></p>
+    </div>
+  </div>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    async function login() {
+      try {
+        const data = await api('/auth/login', 'POST', {
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        });
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        location.href = 'index.html';
+      } catch (e) {
+        document.getElementById('err').textContent = e.message;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="nav"></nav>
+  <div class="main">
+    <div id="post">Loading...</div>
+    <h4 style="margin-top:24px">Comments:</h4><br />
+    <div id="comments"></div>
+    <div id="commentForm"></div>
+  </div>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    renderNav();
+    const id = new URLSearchParams(location.search).get('id');
+    const me = getUser();
+
+    async function loadPost() {
+      try {
+        const p = await api('/posts/' + id);
+        const owner = me && p.author && me.id === p.author._id;
+        document.getElementById('post').innerHTML = `
+          <div class="post-head">
+            <h1>${esc(p.title)}</h1>
+            ${owner ? `<div class="icons">
+              <button title="Edit" onclick="location.href='editor.html?id=${p._id}'">✏️</button>
+              <button title="Delete" onclick="delPost()">🗑️</button></div>` : ''}
+          </div>
+          <div class="meta"><span>@${esc(p.author?.name || 'unknown')}</span><span>${fmtDate(p.createdAt)}</span></div>
+          ${p.image ? `<img class="post-img" src="${esc(p.image)}" alt="">` : ''}
+          <div class="content">${esc(p.content)}</div>
+          ${p.categories && p.categories.length
+            ? '<p>Categories: ' + p.categories.map(c => `<a class="chip" style="text-decoration:none" href="index.html?search=${encodeURIComponent(c)}">${esc(c)}</a>`).join('') + '</p>'
+            : ''}`;
+      } catch (e) {
+        document.getElementById('post').innerHTML = '<p class="error">' + e.message + '</p>';
+      }
+    }
+
+    async function delPost() {
+      if (!confirm('Delete this post?')) return;
+      try { await api('/posts/' + id, 'DELETE'); location.href = 'index.html'; }
+      catch (e) { alert(e.message); }
+    }
+
+    function showCommentForm() {
+      document.getElementById('commentForm').innerHTML = me
+        ? `<div class="add-comment">
+             <input id="ctext" placeholder="Write a comment" />
+             <button class="btn" style="white-space:nowrap" onclick="addComment()">Add Comment</button>
+           </div>`
+        : '<p class="small">Please <a href="login.html">login</a> to comment.</p>';
+    }
+
+    async function addComment() {
+      try {
+        await api('/posts/' + id + '/comments', 'POST', { text: document.getElementById('ctext').value });
+        document.getElementById('ctext').value = '';
+        loadComments();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function delComment(cid) {
+      try { await api('/posts/comment/' + cid, 'DELETE'); loadComments(); }
+      catch (e) { alert(e.message); }
+    }
+
+    async function loadComments() {
+      const list = await api('/posts/' + id + '/comments');
+      document.getElementById('comments').innerHTML = list.length
+        ? list.map(c => `
+          <div class="comment">
+            <div class="meta"><b>@${esc(c.author?.name || 'unknown')}</b><span>${fmtDate(c.createdAt)}</span></div>
+            <div>${esc(c.text)}</div>
+            ${me && c.author && me.id === c.author._id ? `<button class="del" onclick="delComment('${c._id}')">Delete</button>` : ''}
+          </div>`).join('')
+        : '<p class="small">No comments yet.</p>';
+    }
+
+    loadPost(); showCommentForm(); loadComments();
+  </script>
+</body>
+</html>
